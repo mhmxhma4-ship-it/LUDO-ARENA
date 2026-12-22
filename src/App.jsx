@@ -35,8 +35,8 @@ function App(){
  const [mode,setMode]=useState('friends');
  const [winner,setWinner]=useState(null);
  const [rollNo,setRollNo]=useState(0);
- const [sixStreak,setSixStreak]=useState(0);
- const movable=pieces[turn].map((t,i)=>({t,i})).filter(({t})=>t.step<57&&(t.step>=0||dice===6));
+ const [sixStreak,setSixStreak]=useState(0);\n const [sound,setSound]=useState(true);\n const [showRules,setShowRules]=useState(false);\n const [gamesPlayed,setGamesPlayed]=useState(0);\n const [wins,setWins]=useState(0);
+ const movable=pieces[turn].map((t,i)=>({t,i})).filter(({t})=>t.step<57&&(t.step>=0||dice===6)&&(t.step<0?0:t.step+dice)<=57);
  const roll=()=>{if(dice!==null||busy||winner!==null)return;const d=1+Math.floor(Math.random()*6);setRollNo(n=>n+1);if(d===6&&sixStreak>=2){setDice(null);setSixStreak(0);setTurn(t=>(t+1)%4);setMessage('Three sixes in a row! Your turn is over.');return;}setSixStreak(d===6?s=>s+1:0);setDice(d);setMessage(d===6?'Lucky six! Bring a piece out or move.':`You rolled ${d}. Choose a glowing piece.`);};
  const move=(idx)=>{
   if(dice===null||busy||winner!==null)return;
@@ -47,9 +47,9 @@ function App(){
   let captured=0;
   if(next<51){const global=(START[turn]+next)%52;if(!SAFE.has(global)){updated.forEach((group,p)=>{if(p!==turn)group.forEach(t=>{if(t.step>=0&&t.step<51&&(START[p]+t.step)%52===global){t.step=-1;captured++;}})});}}
   setPieces(updated);
-  if(updated[turn].every(t=>t.step===57)){setWinner(turn);setMessage(`${NAMES[turn]} wins the arena!`);}
+  if(updated[turn].every(t=>t.step===57)){setWinner(turn);setGamesPlayed(n=>n+1);if(turn===0)setWins(n=>n+1);setMessage(`${NAMES[turn]} wins the arena!`);}
   else setMessage(next===57?'Piece reached the finish!':captured?`Captured ${captured} opponent piece!`:'Move complete.');
-  const extra=dice===6||captured>0;setDice(null);if(!extra)setTurn(t=>(t+1)%4);
+  const extra=dice===6||captured>0;setDice(null);if(dice!==6)setSixStreak(0);if(!extra)setTurn(t=>(t+1)%4);
  };
  useEffect(()=>{
   if(mode==='solo'&&turn!==0&&dice===null&&winner===null){
@@ -71,7 +71,7 @@ function App(){
   if(r>=6&&r<=8&&c>=6&&c<=8)return '#efe7d7';return '#e7e2d8';
  };
  return <main className="app-shell">
-  <header className="topbar"><a className="brand" href="#"><span className="brand-mark">L</span><span><b>LUDO<span>ARENA</span></b><small>THE ULTIMATE BOARD BATTLE</small></span></a><div className="top-actions"><span className="online-pill"><i/> GAME ROOM</span><button className="icon-btn" onClick={reset} aria-label="New game">↻</button></div></header>
+  <header className="topbar"><a className="brand" href="#"><span className="brand-mark">L</span><span><b>LUDO<span>ARENA</span></b><small>THE ULTIMATE BOARD BATTLE</small></span></a><div className="top-actions"><span className="online-pill"><i/> GAME ROOM</span><button className="icon-btn" onClick={()=>setSound(v=>!v)} aria-label="Toggle sound">{sound?'♫':'♩'}</button><button className="icon-btn" onClick={()=>setShowRules(true)} aria-label="Game rules">?</button><button className="icon-btn" onClick={reset} aria-label="New game">↻</button></div></header>
   <section className="intro"><div><div className="kicker"><span/> CLASSIC GAME. BIG ENERGY.</div><h1>Own the <em>board.</em></h1><p>Roll smart. Make your move. Race all four pieces home.</p></div><div className="intro-badge"><span>♛</span><div><b>THE ARENA</b><small>SEASON 01 · OPEN PLAY</small></div></div></section>
   <div className="game-layout">
    <section className="board-card"><div className="board-heading"><div><span className="section-label">MATCH TABLE</span><h2>Royal Ludo</h2></div><span className="match-tag"><i/> LIVE MATCH</span></div>
@@ -88,7 +88,7 @@ function App(){
     </div></div>
     <div className="board-legend"><span><i className="legend-safe"/> SAFE SQUARES</span><span><i className="legend-home"/> HOME STRETCH</span><span><i className="legend-piece"/> YOUR PIECES</span></div>
    </section>
-   <aside className="control-card"><div className="control-head"><span className="section-label">GAME CONTROL</span><span className="turn-count">TURN {rollNo+1}</span></div>
+   <aside className="control-card"><div className="control-head"><span className="section-label">GAME CONTROL</span><span className="turn-count">TURN {rollNo+1}</span></div><div className="mini-stats"><div><b>{rollNo}</b><small>ROLLS</small></div><div><b>{pieces.flat().filter(t=>t.step===57).length}</b><small>FINISHED</small></div><div><b>{wins}</b><small>YOUR WINS</small></div></div>
     <div className="turn-player"><div className={`avatar ${COLORS[turn]}`}>{NAMES[turn][0]}</div><div><small>{winner!==null?'MATCH WINNER':'CURRENT TURN'}</small><h2>{winner!==null?NAMES[winner]:NAMES[turn]}</h2></div><span className="turn-arrow">↗</span></div>
     <p className="game-message">{winner!==null?'Champion of the arena!':message}</p>
     <button className={`dice-button ${dice!==null?'rolled':''}`} onClick={roll} disabled={dice!==null||busy||winner!==null}><span className={`dice-stage ${dice!==null?'is-rolling':''}`} aria-label={dice===null?'Dice ready':`Dice shows ${dice}`}><span className="dice-cube">{[{name:"front",value:dice??5},{name:"back",value:7-(dice??5)},{name:"right",value:2},{name:"left",value:5},{name:"top",value:3},{name:"bottom",value:4}].map(face=><span className={`cube-face ${face.name}`} key={face.name}><span className="die-pips">{Array.from({length:9},(_,i)=><i key={i} className={(DIE_PIPS[face.value]||DIE_PIPS[5]).includes(i)?'pip visible':'pip'}/>)}</span></span>)}</span></span><span className="dice-copy"><b>{dice===null?'ROLL THE DICE':'CHOOSE YOUR PIECE'}</b><small>{dice===null?'Tap to make your move':'A move is waiting for you'}</small></span><span className="dice-arrow">→</span></button>
@@ -98,7 +98,7 @@ function App(){
     <button className="new-match" onClick={reset}>＋ NEW MATCH</button>
    </aside>
   </div>
-  <footer><span>© 2026 LUDO ARENA</span><span>BUILT FOR THE COMPETITIVE SPIRIT <b>✦</b></span></footer>
+  <footer><span>© 2026 LUDO ARENA</span><span>BUILT FOR THE COMPETITIVE SPIRIT <b>✦</b></span></footer>{showRules&&<div className="modal-backdrop" onClick={()=>setShowRules(false)}><section className="rules-modal" onClick={e=>e.stopPropagation()}><button className="modal-close" onClick={()=>setShowRules(false)}>×</button><span className="section-label">ARENA GUIDE</span><h2>How to play</h2><ul><li>Roll a <b>6</b> to bring a piece out of base.</li><li>Move clockwise around the board.</li><li>Land on an opponent to send their piece home.</li><li>Gold stars are safe squares; pieces cannot be captured there.</li><li>Reach the center with an exact roll of <b>57</b>.</li><li>Rolling a 6 or capturing grants another turn. Three consecutive sixes end your turn.</li></ul><button className="new-match" onClick={()=>setShowRules(false)}>GOT IT</button></section></div>}
  </main>
 }
 export default App;
