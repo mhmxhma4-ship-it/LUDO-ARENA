@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 
 const COLORS = ['blue','red','green','yellow'];
 const NAMES = ['BLUE','RED','GREEN','YELLOW'];
+const DIE_PIPS = {1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 const START = [0,13,26,39];
 const SAFE = new Set([0,8,13,21,26,34,39,47]);
 const PATH = [
@@ -90,7 +91,7 @@ function App(){
    <aside className="control-card"><div className="control-head"><span className="section-label">GAME CONTROL</span><span className="turn-count">TURN {rollNo+1}</span></div>
     <div className="turn-player"><div className={`avatar ${COLORS[turn]}`}>{NAMES[turn][0]}</div><div><small>{winner!==null?'MATCH WINNER':'CURRENT TURN'}</small><h2>{winner!==null?NAMES[winner]:NAMES[turn]}</h2></div><span className="turn-arrow">↗</span></div>
     <p className="game-message">{winner!==null?'Champion of the arena!':message}</p>
-    <button className={`dice-button ${dice!==null?'rolled':''}`} onClick={roll} disabled={dice!==null||busy||winner!==null}><span className="dice-face">{dice??'⚄'}</span><span className="dice-copy"><b>{dice===null?'ROLL THE DICE':'CHOOSE YOUR PIECE'}</b><small>{dice===null?'Tap to make your move':'A move is waiting for you'}</small></span><span className="dice-arrow">→</span></button>
+    <button className={`dice-button ${dice!==null?'rolled':''}`} onClick={roll} disabled={dice!==null||busy||winner!==null}><span className={`dice-face ${dice!==null?'is-rolling':''}`} aria-label={dice===null?'Dice ready':`Dice shows ${dice}`}><span className="die-pips">{Array.from({length:9},(_,i)=><i key={i} className={(DIE_PIPS[dice??5]||DIE_PIPS[5]).includes(i)?'pip visible':'pip'}/>)}</span></span><span className="dice-copy"><b>{dice===null?'ROLL THE DICE':'CHOOSE YOUR PIECE'}</b><small>{dice===null?'Tap to make your move':'A move is waiting for you'}</small></span><span className="dice-arrow">→</span></button>
     {dice!==null&&movable.length===0&&<button className="skip-btn" onClick={()=>{const keepTurn=dice===6;setDice(null);if(!keepTurn){setTurn(t=>(t+1)%4);setSixStreak(0);}setMessage(keepTurn?'No piece can move. Roll again for your extra turn.':'No valid move. Next player!');}}>No move available · Continue</button>}
     <div className="player-list"><div className="list-title">PLAYERS <span>PIECES HOME</span></div>{COLORS.map((c,p)=><div key={c} className={`player-row ${turn===p?'is-turn':''}`}><span className={`player-dot ${c}`}/><b>{NAMES[p]}</b><span className="piece-count">{pieces[p].filter(t=>t.step===57).length}<i>/4</i></span><div className="progress"><span className={c} style={{width:(pieces[p].filter(t=>t.step===57).length*25)+'%'}}/></div></div>)}</div>
     <div className="mode-switch"><span className="section-label">PLAY MODE</span><div><button className={mode==='friends'?'active':''} onClick={()=>{setMode('friends');reset();}}>LOCAL FRIENDS</button><button className={mode==='solo'?'active':''} onClick={()=>{setMode('solo');reset();}}>VS BOT</button></div></div>
