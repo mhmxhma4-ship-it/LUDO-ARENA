@@ -33,9 +33,9 @@ function App(){
  const [message,setMessage]=useState('Roll the dice to start your race.');
  const [mode,setMode]=useState('friends');
  const [winner,setWinner]=useState(null);
- const [rollNo,setRollNo]=useState(0);
+ const [rollNo,setRollNo]=useState(0);\n const [sixStreak,setSixStreak]=useState(0);
  const movable=pieces[turn].map((t,i)=>({t,i})).filter(({t})=>t.step<57&&(t.step>=0||dice===6));
- const roll=()=>{if(dice!==null||busy||winner!==null)return;const d=1+Math.floor(Math.random()*6);setDice(d);setRollNo(n=>n+1);setMessage(d===6?'Lucky six! Bring a piece out or move.':`You rolled ${d}. Choose a glowing piece.`);};
+ const roll=()=>{if(dice!==null||busy||winner!==null)return;const d=1+Math.floor(Math.random()*6);setRollNo(n=>n+1);if(d===6&&sixStreak>=2){setDice(null);setSixStreak(0);setTurn(t=>(t+1)%4);setMessage('Three sixes in a row! Your turn is over.');return;}setSixStreak(d===6?s=>s+1:0);setDice(d);setMessage(d===6?'Lucky six! Bring a piece out or move.':`You rolled ${d}. Choose a glowing piece.`);};
  const move=(idx)=>{
   if(dice===null||busy||winner!==null)return;
   const old=pieces[turn][idx]; if(old.step<0&&dice!==6)return;
@@ -56,10 +56,10 @@ function App(){
    },650)},700);return()=>clearTimeout(timer);
   }
  },[mode,turn,dice,winner]);
- const reset=()=>{setPieces(fresh());setTurn(0);setDice(null);setWinner(null);setBusy(false);setMessage('Roll the dice to start your race.');setRollNo(0);};
+ const reset=()=>{setPieces(fresh());setTurn(0);setDice(null);setWinner(null);setBusy(false);setMessage('Roll the dice to start your race.');setRollNo(0);setSixStreak(0);};
  const pos=(p,i,t)=>{
   if(t.step>=0&&t.step<51){const [x,y]=PATH[(START[p]+t.step)%52];return {left:`${(y+.5)/15*100}%`,top:`${(x+.5)/15*100}%`};}
-  if(t.step>=51&&t.step<57){const [x,y]=LANES[p][t.step-51];return {left:`${(x+.5)/15*100}%`,top:`${(y+.5)/15*100}%`};}
+  if(t.step>=51&&t.step<57){const [r,c]=LANES[p][t.step-51];return {left:`${(c+.5)/15*100}%`,top:`${(r+.5)/15*100}%`};}
   const [x,y]=HOMES[p][i];return {left:`${x/15*100}%`,top:`${y/15*100}%`};
  };
  const cellFill=(r,c)=>{
@@ -90,7 +90,7 @@ function App(){
     <div className="turn-player"><div className={`avatar ${COLORS[turn]}`}>{NAMES[turn][0]}</div><div><small>{winner!==null?'MATCH WINNER':'CURRENT TURN'}</small><h2>{winner!==null?NAMES[winner]:NAMES[turn]}</h2></div><span className="turn-arrow">↗</span></div>
     <p className="game-message">{winner!==null?'Champion of the arena!':message}</p>
     <button className={`dice-button ${dice!==null?'rolled':''}`} onClick={roll} disabled={dice!==null||busy||winner!==null}><span className="dice-face">{dice??'⚄'}</span><span className="dice-copy"><b>{dice===null?'ROLL THE DICE':'CHOOSE YOUR PIECE'}</b><small>{dice===null?'Tap to make your move':'A move is waiting for you'}</small></span><span className="dice-arrow">→</span></button>
-    {dice!==null&&movable.length===0&&<button className="skip-btn" onClick={()=>{setDice(null);setTurn(t=>(t+1)%4);setMessage('No valid move. Next player!');}}>No move available · Continue</button>}
+    {dice!==null&&movable.length===0&&<button className="skip-btn" onClick={()=>{const keepTurn=dice===6;setDice(null);if(!keepTurn){setTurn(t=>(t+1)%4);setSixStreak(0);}setMessage(keepTurn?'No piece can move. Roll again for your extra turn.':'No valid move. Next player!');}}>No move available · Continue</button>}
     <div className="player-list"><div className="list-title">PLAYERS <span>PIECES HOME</span></div>{COLORS.map((c,p)=><div key={c} className={`player-row ${turn===p?'is-turn':''}`}><span className={`player-dot ${c}`}/><b>{NAMES[p]}</b><span className="piece-count">{pieces[p].filter(t=>t.step===57).length}<i>/4</i></span><div className="progress"><span className={c} style={{width:(pieces[p].filter(t=>t.step===57).length*25)+'%'}}/></div></div>)}</div>
     <div className="mode-switch"><span className="section-label">PLAY MODE</span><div><button className={mode==='friends'?'active':''} onClick={()=>{setMode('friends');reset();}}>LOCAL FRIENDS</button><button className={mode==='solo'?'active':''} onClick={()=>{setMode('solo');reset();}}>VS BOT</button></div></div>
     <button className="new-match" onClick={reset}>＋ NEW MATCH</button>
