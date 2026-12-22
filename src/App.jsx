@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 
-const COLORS = ['red','green','yellow','blue'];
-const NAMES = ['RED','GREEN','YELLOW','BLUE'];
+const COLORS = ['blue','red','green','yellow'];
+const NAMES = ['BLUE','RED','GREEN','YELLOW'];
 const START = [0,13,26,39];
 const SAFE = new Set([0,8,13,21,26,34,39,47]);
 const PATH = [
@@ -64,8 +64,8 @@ function App(){
   const [x,y]=HOMES[p][i];return {left:`${x/15*100}%`,top:`${y/15*100}%`};
  };
  const cellFill=(r,c)=>{
-  if(r<6&&c<6)return '#b92742';if(r<6&&c>8)return '#188866';if(r>8&&c>8)return '#c18a24';if(r>8&&c<6)return '#2866bd';
-  const idx=PATH.findIndex(([x,y])=>x===r&&y===c);if(idx>=0){if([0,13,26,39].includes(idx))return ['#f35a70','#34c99a','#f6c34e','#5795f2'][[0,13,26,39].indexOf(idx)];return '#f5f0e5';}
+  if(r<6&&c<6)return '#2866bd';if(r<6&&c>8)return '#c52d42';if(r>8&&c>8)return '#188866';if(r>8&&c<6)return '#d5a41d';
+  const idx=PATH.findIndex(([x,y])=>x===r&&y===c);if(idx>=0){if([0,13,26,39].includes(idx))return ['#5795f2','#f35a70','#34c99a','#f6c34e'][[0,13,26,39].indexOf(idx)];return '#f5f0e5';}
   for(let p=0;p<4;p++)if(LANES[p].some(([x,y])=>x===r&&y===c))return ['#f35a70','#34c99a','#f6c34e','#5795f2'][p];
   if(r>=6&&r<=8&&c>=6&&c<=8)return '#efe7d7';return '#e7e2d8';
  };
@@ -78,7 +78,7 @@ function App(){
      <svg className="board-art" viewBox="0 0 15 15" role="img" aria-label="Ludo board">
       <defs><linearGradient id="gold" x2="1" y2="1"><stop stopColor="#ffe7a0"/><stop offset="1" stopColor="#b77a2d"/></linearGradient><filter id="shadow"><feDropShadow dx="0" dy=".08" stdDeviation=".08" floodOpacity=".25"/></filter></defs>
       {Array.from({length:15},(_,r)=>Array.from({length:15},(_,c)=><rect key={r+'-'+c} x={c+.035} y={r+.035} width=".93" height=".93" rx=".08" fill={cellFill(r,c)} stroke="#9e9587" strokeWidth=".035"/>))}
-      {[[0,0,'#e53f5c'],[9,0,'#21b98a'],[9,9,'#e9ad35'],[0,9,'#427fdb']].map(([x,y,color],i)=><g key={i}><rect x={x+.35} y={y+.35} width="5.3" height="5.3" rx=".42" fill={color} stroke="#fff" strokeOpacity=".65" strokeWidth=".09"/><rect x={x+1.05} y={y+1.05} width="3.9" height="3.9" rx=".32" fill="#f7f2e9" stroke="#fff" strokeWidth=".08"/>{[0,1,2,3].map(n=><circle key={n} cx={x+1.95+(n%2)*2.1} cy={y+1.95+Math.floor(n/2)*2.1} r=".55" fill={color} stroke="#fff" strokeWidth=".08"/>)}</g>)}
+      {[[0,0,'#427fdb'],[9,0,'#e53f5c'],[9,9,'#21b98a'],[0,9,'#e9ad35']].map(([x,y,color],i)=><g key={i}><rect x={x+.35} y={y+.35} width="5.3" height="5.3" rx=".42" fill={color} stroke="#fff" strokeOpacity=".65" strokeWidth=".09"/><rect x={x+1.05} y={y+1.05} width="3.9" height="3.9" rx=".32" fill="#f7f2e9" stroke="#fff" strokeWidth=".08"/>{[0,1,2,3].map(n=><circle key={n} cx={x+1.95+(n%2)*2.1} cy={y+1.95+Math.floor(n/2)*2.1} r=".55" fill={color} stroke="#fff" strokeWidth=".08"/>)}</g>)}
       <path d="M7.5 6 L9 7.5 L7.5 9 L6 7.5 Z" fill="url(#gold)" stroke="#fff" strokeWidth=".08" filter="url(#shadow)"/>
       <path d="M7.5 6 L7.5 9 L6 7.5 Z" fill="#e74d68"/><path d="M7.5 6 L9 7.5 L7.5 7.5 Z" fill="#25b98b"/><path d="M9 7.5 L7.5 9 L7.5 7.5 Z" fill="#e8ae37"/><path d="M7.5 9 L6 7.5 L7.5 7.5 Z" fill="#477fd8"/>
       {[0,13,26,39,8,21,34,47].map((n,i)=>{const [r,c]=PATH[n];return <circle key={n} cx={c+.5} cy={r+.5} r=".17" fill="#d2a24d" stroke="#fff" strokeWidth=".05"/>})}
