@@ -58,7 +58,7 @@ function App(){
  },[mode,turn,dice,winner]);
  const reset=()=>{setPieces(fresh());setTurn(0);setDice(null);setWinner(null);setBusy(false);setMessage('Roll the dice to start your race.');setRollNo(0);};
  const pos=(p,i,t)=>{
-  if(t.step>=0&&t.step<51){const [x,y]=PATH[(START[p]+t.step)%52];return {left:`${(x+.5)/15*100}%`,top:`${(y+.5)/15*100}%`};}
+  if(t.step>=0&&t.step<51){const [x,y]=PATH[(START[p]+t.step)%52];return {left:`${(y+.5)/15*100}%`,top:`${(x+.5)/15*100}%`};}
   if(t.step>=51&&t.step<57){const [x,y]=LANES[p][t.step-51];return {left:`${(x+.5)/15*100}%`,top:`${(y+.5)/15*100}%`};}
   const [x,y]=HOMES[p][i];return {left:`${x/15*100}%`,top:`${y/15*100}%`};
  };
