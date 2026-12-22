@@ -35,7 +35,11 @@ function App(){
  const [mode,setMode]=useState('friends');
  const [winner,setWinner]=useState(null);
  const [rollNo,setRollNo]=useState(0);
- const [sixStreak,setSixStreak]=useState(0);\n const [sound,setSound]=useState(true);\n const [showRules,setShowRules]=useState(false);\n const [gamesPlayed,setGamesPlayed]=useState(0);\n const [wins,setWins]=useState(0);
+ const [sixStreak,setSixStreak]=useState(0);
+ const [sound,setSound]=useState(true);
+ const [showRules,setShowRules]=useState(false);
+ const [gamesPlayed,setGamesPlayed]=useState(0);
+ const [wins,setWins]=useState(0);
  const movable=pieces[turn].map((t,i)=>({t,i})).filter(({t})=>t.step<57&&(t.step>=0||dice===6)&&(t.step<0?0:t.step+dice)<=57);
  const roll=()=>{if(dice!==null||busy||winner!==null)return;const d=1+Math.floor(Math.random()*6);setRollNo(n=>n+1);if(d===6&&sixStreak>=2){setDice(null);setSixStreak(0);setTurn(t=>(t+1)%4);setMessage('Three sixes in a row! Your turn is over.');return;}setSixStreak(d===6?s=>s+1:0);setDice(d);setMessage(d===6?'Lucky six! Bring a piece out or move.':`You rolled ${d}. Choose a glowing piece.`);};
  const move=(idx)=>{
