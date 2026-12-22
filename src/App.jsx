@@ -52,12 +52,32 @@ function App(){
   const extra=dice===6||captured>0;setDice(null);if(dice!==6)setSixStreak(0);if(!extra)setTurn(t=>(t+1)%4);
  };
  useEffect(()=>{
-  if(mode==='solo'&&turn!==0&&dice===null&&winner===null){
-   setBusy(true);const timer=setTimeout(()=>{const d=1+Math.floor(Math.random()*6);setDice(d);setMessage(`${NAMES[turn]} rolled ${d}.`);setTimeout(()=>{
-    setPieces(prev=>{const options=prev[turn].map((t,i)=>({t,i})).filter(({t})=>t.step<57&&(t.step>=0||d===6));if(!options.length){setDice(null);setTurn(x=>(x+1)%4);setBusy(false);return prev;}const choice=options.sort((a,b)=>b.t.step-a.t.step)[0];const next=choice.t.step<0?0:choice.t.step+d;if(next>57){setDice(null);setTurn(x=>(x+1)%4);setBusy(false);return prev;}const copy=prev.map(g=>g.map(t=>({...t})));copy[turn][choice.i].step=next;if(copy[turn].every(t=>t.step===57))setWinner(turn);setDice(null);if(d!==6)setTurn(x=>(x+1)%4);setBusy(false);return copy;});
-   },650)},700);return()=>clearTimeout(timer);
-  }
- },[mode,turn,dice,winner]);
+  if(mode!=='solo'||turn===0||dice!==null||winner!==null||busy)return;
+  setBusy(true);
+  const timer=setTimeout(()=>{
+   const d=1+Math.floor(Math.random()*6);
+   if(d===6&&sixStreak>=2){setSixStreak(0);setTurn(t=>(t+1)%4);setMessage(`${NAMES[turn]} rolled a third six. Turn skipped.`);setBusy(false);return;}
+   setSixStreak(d===6?s=>s+1:0);
+   const options=pieces[turn].map((t,i)=>({t,i,next:t.step<0?0:t.step+d})).filter(({t,next})=>t.step<57&&(t.step>=0||d===6)&&next<=57);
+   if(!options.length){setMessage(`${NAMES[turn]} rolled ${d} but has no legal move.`);setTurn(t=>(t+1)%4);setBusy(false);return;}
+   const score=({t,i,next})=>{
+    let value=next===57?1000:next;
+    if(t.step<0)value+=35;
+    if(next<51){const square=(START[turn]+next)%52;if(!SAFE.has(square)){for(let p=0;p<4;p++)if(p!==turn&&pieces[p].some(enemy=>enemy.step>=0&&enemy.step<51&&(START[p]+enemy.step)%52===square))value+=180;}}
+    return value;
+   };
+   options.sort((a,b)=>score(b)-score(a));
+   const choice=options[0],copy=pieces.map(group=>group.map(t=>({...t})));
+   copy[turn][choice.i].step=choice.next;
+   let captured=0;
+   if(choice.next<51){const square=(START[turn]+choice.next)%52;if(!SAFE.has(square)){copy.forEach((group,p)=>{if(p!==turn)group.forEach(piece=>{if(piece.step>=0&&piece.step<51&&(START[p]+piece.step)%52===square){piece.step=-1;captured++;}})});}}
+   setPieces(copy);
+   if(copy[turn].every(t=>t.step===57)){setWinner(turn);setGamesPlayed(n=>n+1);setMessage(`${NAMES[turn]} wins the arena!`);}
+   else{setMessage(captured?`${NAMES[turn]} captured one of your pieces!`:`${NAMES[turn]} moved a piece.`);if(d!==6&&captured===0)setTurn(t=>(t+1)%4);}
+   setBusy(false);
+  },850);
+  return()=>clearTimeout(timer);
+ },[mode,turn,dice,winner,busy,pieces,sixStreak]);
  const reset=()=>{setPieces(fresh());setTurn(0);setDice(null);setWinner(null);setBusy(false);setMessage('Roll the dice to start your race.');setRollNo(0);setSixStreak(0);};
  const pos=(p,i,t)=>{
   if(t.step>=0&&t.step<51){const [x,y]=PATH[(START[p]+t.step)%52];return {left:`${(y+.5)/15*100}%`,top:`${(x+.5)/15*100}%`};}
