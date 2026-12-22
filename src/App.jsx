@@ -77,7 +77,7 @@ function App(){
    setBusy(false);
   },850);
   return()=>clearTimeout(timer);
- },[mode,turn,dice,winner,busy,pieces,sixStreak]);
+ },[mode,turn,dice,winner,pieces,sixStreak]);
  const reset=()=>{setPieces(fresh());setTurn(0);setDice(null);setWinner(null);setBusy(false);setMessage('Roll the dice to start your race.');setRollNo(0);setSixStreak(0);};
  const pos=(p,i,t)=>{
   if(t.step>=0&&t.step<51){const [x,y]=PATH[(START[p]+t.step)%52];return {left:`${(y+.5)/15*100}%`,top:`${(x+.5)/15*100}%`};}
